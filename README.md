@@ -58,10 +58,13 @@ Docker is the service runtime and deployment layer, not a step performed for eve
 
 ~~~text
 app/
-  config.py      Environment-based settings
-  security.py
   agent.py
-
+  cache.py
+  config.py 
+  models.py
+  monitoring.py     
+  security.py
+  
 src/
   solvy_multiagent_chat_support_bot/
     __init__.py   Current console-command placeholder

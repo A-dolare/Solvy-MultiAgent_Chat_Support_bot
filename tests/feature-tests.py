@@ -227,3 +227,119 @@
 # Error:    None
 # Response: Retrieval‑augmented generation (RAG) keeps the base model unchanged but supplements its output with documents fetched from an external knowledge base
 
+
+# Cache:
+
+# @"
+# import time
+# from app.cache import ResponseCache
+
+# cache = ResponseCache(ttl_seconds=3)
+
+# result = cache.get('What is Python?')
+# print(f'1. First lookup:     {result}  (miss - nothing cached yet)')
+
+# cache.set('What is Python?', 'Python is a programming language.')
+# print(f'2. Stored response in cache')
+
+# result = cache.get('What is Python?')
+# print(f'3. Second lookup:    "{result}"  (HIT)')
+
+# result = cache.get('what is python?')
+# print(f'4. Lowercase lookup: "{result}"  (HIT - case insensitive)')
+
+# result = cache.get('What is JavaScript?')
+# print(f'5. Different query:  {result}  (miss)')
+
+# print(f'6. Stats: {cache.stats}')
+
+# print(f'7. Waiting 4 seconds for TTL expiration...')
+# time.sleep(4)
+
+# result = cache.get('What is Python?')
+# print(f'8. After TTL:        {result}  (miss - expired)')
+# print(f'9. Final stats: {cache.stats}')
+# "@ | Out-File -Encoding utf8 test_cache.py
+
+# uv run python test_cache.py   
+
+# Output:
+
+# 2. Stored response in cache
+# 3. Second lookup:    "Python is a programming language."  (HIT)
+# 4. Lowercase lookup: "Python is a programming language."  (HIT - case insensitive)
+# 5. Different query:  None  (miss)
+# 6. Stats: {'hits': 2, 'misses': 2, 'hit_rate': '50.0%', 'cached_entries': 1}
+# 7. Waiting 4 seconds for TTL expiration...
+# 8. After TTL:        None  (miss - expired)
+# 9. Final stats: {'hits': 2, 'misses': 3, 'hit_rate': '40.0%', 'cached_entries': 0}
+
+
+
+
+
+# Monitoring.py:
+
+# uv run python -c "
+# from app.monitoring import get_logger, MetricsCollector, RequestTimer
+# import time, json
+
+# logger = get_logger()
+# metrics = MetricsCollector()
+
+# print('=== STRUCTURED JSON LOGS ===')
+# print()
+# logger.info('Application starting')
+# logger.info('Processing request', extra={'extra_data': {'user_id': 'user-123', 'thread_id': 'thread-456'}})
+# logger.warning('Rate limit approaching', extra={'extra_data': {'current_rate': 18, 'limit': 20}})
+
+# print()
+# print('=== METRICS COLLECTION ===')
+# print()
+
+# with RequestTimer() as timer:
+#     time.sleep(0.1)
+# metrics.record_request(latency_ms=timer.elapsed_ms, input_tokens=50, output_tokens=100, cache_hit=False)
+# print(f'Request 1: {timer.elapsed_ms:.1f}ms (LLM call)')
+
+# with RequestTimer() as timer:
+#     time.sleep(0.05)
+# metrics.record_request(latency_ms=timer.elapsed_ms, input_tokens=30, output_tokens=80, cache_hit=True)
+# print(f'Request 2: {timer.elapsed_ms:.1f}ms (cache hit)')
+
+# metrics.record_request(latency_ms=5.0, error=True)
+# print(f'Request 3: error')
+
+# print()
+# print('=== METRICS SUMMARY ===')
+# print(json.dumps(metrics.summary, indent=2))
+# "
+
+
+
+
+
+# Output:
+
+# === STRUCTURED JSON LOGS ===
+
+# {"timestamp": "2026-12-07T17:09:22.221398+00:00", "level": "INFO", "message": "Application starting", "module": "<string>", "function": "<module>"}
+# {"timestamp": "2026-12-07T17:09:22.222401+00:00", "level": "INFO", "message": "Processing request", "module": "<string>", "function": "<module>", "user_id": "user-123", "thread_id": "thread-456"}
+# {"timestamp": "2026-12-07T17:09:22.222401+00:00", "level": "WARNING", "message": "Rate limit approaching", "module": "<string>", "function": "<module>", "current_rate": 18, "limit": 20}
+
+# === METRICS COLLECTION ===
+
+# Request 1: 101.0ms (LLM call)
+# Request 2: 52.0ms (cache hit)
+# Request 3: error
+
+# === METRICS SUMMARY ===
+# {
+#   "total_requests": 3,
+#   "total_errors": 1,
+#   "error_rate": "33.33%",
+#   "avg_latency_ms": 52.67,
+#   "cache_hit_rate": "33.33%",
+#   "total_input_tokens": 80,
+#   "total_output_tokens": 180
+# }

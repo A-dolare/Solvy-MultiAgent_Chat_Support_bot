@@ -5,7 +5,7 @@
 ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
 ![Status](https://img.shields.io/badge/status-in%20progress-orange)
 
-A FastAPI service that exposes a LangGraph-powered chat endpoint, with primary and fallback OpenAI models, request filtering, response caching, rate limiting, and basic observability.
+A FastAPI service that exposes a LangGraph-powered chat endpoint, with primary and fallback OpenAI models, request filtering, response caching, rate limiting, and observability.
 
 ## Intended request workflow
 
@@ -27,11 +27,8 @@ flowchart LR
     CACHED --> OBS
     ERROR --> OBS
     OBS --> JSON[JSON response]
-
     DOCKER[Docker deployment] -. packages and runs .-> API
 ~~~
-
-Docker is the service runtime and deployment layer, not a step performed for every request. The diagram describes the target flow; the current repository has not wired these modules into a running FastAPI endpoint yet.
 
 ## What’s the project plan
 
@@ -64,6 +61,7 @@ app/
   models.py
   monitoring.py     
   security.py
+  app.py
   
 src/
   solvy_multiagent_chat_support_bot/
@@ -73,5 +71,9 @@ tests/            Placeholder test modules
 .env.example      Environment variable template
 pyproject.toml    Project metadata and dependencies
 uv.lock           Locked dependency versions
+Dockerfile
+docker-compose.yml
+render.yml
+.dockerignore
 ~~~
 

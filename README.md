@@ -4,7 +4,8 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
 ![Status](https://img.shields.io/badge/status-deployed%20to%20production-brightgreen)
-**The app is now deployed to production on Render.**
+
+**The app is now deployed to production on Render, Try it out : https://solvy-multiagent-chat-support-bot.onrender.com/docs**
 
 ### How to use the bot
 
@@ -12,11 +13,9 @@
 2. In the JSON request body, update the `message` value with a query, such as `what is python` or `what is langgraph`.
 3. You can also try a prompt injection or sample PII input, then repeat a query to check whether it hits the cache.
 4. Click **Execute**. Your response will appear under **Responses**.
+5. for visual reference view the webpage folder 
 
 Solvy is a chat support bot that uses a LangGraph-powered FastAPI service to answer user questions. It uses a primary language model and switches to a fallback model if the primary fails, helping keep responses available. This multi-agent setup provides a backup path for handling support requests, with a graceful error response if both models fail. The service also includes request filtering, response caching, rate limiting, and observability.
-
-
-
 
 
 ## Intended request workflow
@@ -80,12 +79,31 @@ src/
     __init__.py   Current console-command placeholder
 
 tests/            Placeholder test modules
+  feature-tests.py
+
+webpage/
+  docs-ui.json
+  response-for-chat.PNG
+  response-for-cache.PNG
+  response-for-health.PNG
+  response-for-matrics.PNG
+  schemas-from-models-code-in-ui-1.PNG
+  schemas-from-models-code-in-ui-2.PNG
+  Webpage-health-status.PNG
+  package-lock.json
+
+.env
 .env.example      Environment variable template
 pyproject.toml    Project metadata and dependencies
 uv.lock           Locked dependency versions
 Dockerfile
 docker-compose.yml
 render.yml
+.gitignore
 .dockerignore
+.gitattribures
+.dockerignore
+.python-version
+pyproject.toml
 ~~~
 

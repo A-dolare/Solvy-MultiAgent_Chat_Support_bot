@@ -3,9 +3,21 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
-![Status](https://img.shields.io/badge/status-in%20progress-orange)
+![Status](https://img.shields.io/badge/status-deployed%20to%20production-brightgreen)
+**The app is now deployed to production on Render.**
 
-A FastAPI service that exposes a LangGraph-powered chat endpoint, with primary and fallback OpenAI models, request filtering, response caching, rate limiting, and observability.
+### How to use the bot
+
+1. On the webpage, open the **Chat** dropdown and click **Try it out**.
+2. In the JSON request body, update the `message` value with a query, such as `what is python` or `what is langgraph`.
+3. You can also try a prompt injection or sample PII input, then repeat a query to check whether it hits the cache.
+4. Click **Execute**. Your response will appear under **Responses**.
+
+Solvy is a chat support bot that uses a LangGraph-powered FastAPI service to answer user questions. It uses a primary language model and switches to a fallback model if the primary fails, helping keep responses available. This multi-agent setup provides a backup path for handling support requests, with a graceful error response if both models fail. The service also includes request filtering, response caching, rate limiting, and observability.
+
+
+
+
 
 ## Intended request workflow
 

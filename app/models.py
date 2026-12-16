@@ -16,7 +16,8 @@ class ChatRequest(BaseModel):
         max_length=10000,
         description="The user's message to the agent",
     )
-    thread_id: str = Field(default="default", description="Conversation thread ID")
+    thread_id: str = Field(default="default", min_length=1, max_length=64,
+                           pattern=r"^[A-Za-z0-9_-]+$", description="Conversation label (not authentication)")
 
 
 class ChatResponse(BaseModel):

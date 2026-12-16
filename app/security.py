@@ -5,7 +5,6 @@ Input sanitization, PII detection/masking, output validation.
 
 import re
 from typing import Optional
-from langsmith import traceable
 
 # === Input Sanitization ===
 
@@ -60,7 +59,10 @@ class PIIDetector:
     """
 
     PATTERNS = {
-        "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
+        "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+        "indian_phone": re.compile(r"(?<!\w)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\w)"),
+        "credential": re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|lsv2_[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,})\b"),
+        "assigned_secret": re.compile(r"(?i)\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*(?:is\s+|[:=]\s*)[^\s,;]{8,}"),
         "phone": re.compile(r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b"),
         "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
         "credit_card": re.compile(r"\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b"),
@@ -68,6 +70,9 @@ class PIIDetector:
 
     MASK_MAP = {
         "email": "[EMAIL REDACTED]",
+        "indian_phone": "[PHONE REDACTED]",
+        "credential": "[CREDENTIAL REDACTED]",
+        "assigned_secret": "[CREDENTIAL REDACTED]",
         "phone": "[PHONE REDACTED]",
         "ssn": "[SSN REDACTED]",
         "credit_card": "[CARD REDACTED]",
@@ -145,7 +150,6 @@ class SecurityPipeline:
         self.pii_detector = PIIDetector()
         self.output_validator = OutputValidator()
 
-    @traceable(name="security_check_input")
     def check_input(self, text: str) -> tuple[bool, str, list[str]]:
         """
         Process input through security checks.
@@ -169,7 +173,6 @@ class SecurityPipeline:
 
         return True, cleaned, notes
 
-    @traceable(name="security_check_output")
     def check_output(self, text: str) -> tuple[str, list[str]]:
         """
         Validate output before returning to client.

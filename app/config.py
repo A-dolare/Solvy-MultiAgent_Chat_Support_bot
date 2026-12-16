@@ -1,46 +1,34 @@
-
-"""
-Centralized Configuration
-Uses pydantic-settings for validated environment variables.
-"""
-
-from dotenv import load_dotenv
-from pydantic_settings import BaseSettings
+﻿"""Validated settings; provider and access keys are never included in prompts."""
 from functools import lru_cache
+from pathlib import Path
+from tempfile import gettempdir
+from dotenv import load_dotenv
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings
 
-# Load .env into os.environ so LangChain/LangSmith SDK can read tracing config
 load_dotenv()
 
 class Settings(BaseSettings):
-    
-    # LLM Configuration
-    openai_api_key: str
-    # NOTE (2026-11): gpt-4o-mini shuts down 2027-01-14 -> gpt-6-luna.
-    # The fallback is now a different model (gpt-6-sol), so a model-side failure really switches models.
+    openai_api_key: SecretStr
+    api_access_key: SecretStr = SecretStr("")
     primary_model: str = "openai/gpt-oss-20b"
-    fallback_model: str = "openai/gpt-oss-20b"
-    
-    # LangSmith
-    langchain_tracing_v2: bool = True
-    langchain_api_key: str = ""
-    langchain_project: str = "production-api"
-    
-    
-    # Application
+    fallback_model: str = "openai/gpt-oss-120b"
     app_env: str = "development"
     log_level: str = "INFO"
     rate_limit: str = "20/minute"
-    cache_ttl_seconds: int = 300
-    max_retries: int = 3
-    
-    
+    max_retries: int = Field(default=3, ge=1, le=3)
+    max_output_tokens: int = Field(default=512, ge=1, le=2048)
+    request_timeout_seconds: int = Field(default=35, ge=1, le=120)
+    max_concurrent_requests: int = Field(default=2, ge=1, le=8)
+    max_daily_model_requests: int = Field(default=200, ge=1, le=10000)
+    quota_db_path: str = str(Path(gettempdir()) / "solvy-quota.sqlite3")
+    max_request_bytes: int = Field(default=65536, ge=1024, le=131072)
     model_config = {"env_file": ".env", "extra": "ignore"}
-    
+
     @property
     def is_production(self) -> bool:
-        return self.app_env == "production" 
-    
+        return self.app_env == "production"
+
 @lru_cache
 def get_settings() -> Settings:
-    """Cached settings instance - loaded once, reused everywhere."""
     return Settings()

@@ -1,36 +1,40 @@
-# render.yaml — Infrastructure as Code for Render
-services:
+﻿services:
   - type: web
     name: production-langgraph-api
     runtime: python
     region: oregon
     plan: free
     buildCommand: pip install uv && uv sync --frozen --no-dev
-    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # One worker bounds concurrency. Do not trust arbitrary forwarded IP headers.
+    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.3"
       - key: APP_ENV
         value: production
-      - key: LOG_LEVEL
-        value: INFO
       - key: RATE_LIMIT
         value: "20/minute"
-      - key: CACHE_TTL_SECONDS
-        value: "300"
-      - key: MAX_RETRIES
-        value: "3"
-      - key: PRIMARY_MODEL
-        value: gpt-6-luna
-      - key: FALLBACK_MODEL
-        value: gpt-6-sol
+      - key: API_ACCESS_KEY
+        generateValue: true
       - key: OPENAI_API_KEY
-        sync: false  # Must be set manually — NEVER commit secrets
-      - key: LANGCHAIN_API_KEY
-        sync: false  # Must be set manually
+        sync: false
+      - key: PRIMARY_MODEL
+        value: openai/gpt-oss-20b
+      - key: FALLBACK_MODEL
+        value: openai/gpt-oss-120b
+      - key: MAX_OUTPUT_TOKENS
+        value: "512"
+      - key: MAX_DAILY_MODEL_REQUESTS
+        value: "200"
+      - key: MAX_CONCURRENT_REQUESTS
+        value: "2"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "35"
+      - key: QUOTA_DB_PATH
+        value: /tmp/solvy-quota.sqlite3
       - key: LANGCHAIN_TRACING_V2
-        value: "true"
-      - key: LANGCHAIN_PROJECT
-        value: production-api
+        value: "false"
+      - key: LANGSMITH_TRACING
+        value: "false"
     healthCheckPath: /health
     autoDeploy: true

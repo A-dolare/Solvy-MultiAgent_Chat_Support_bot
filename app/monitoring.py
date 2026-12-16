@@ -119,11 +119,16 @@ class RequestTimer:
     """Context manager for timing requests."""
 
     def __enter__(self):
-        self.start = time.time()
+        self.start = time.perf_counter()
+        self.end = None
         return self
 
     def __exit__(self, *args):
-        self.elapsed_ms = (time.time() - self.start) * 1000
+        self.end = time.perf_counter()
+
+    @property
+    def elapsed_ms(self):
+        return ((self.end if self.end is not None else time.perf_counter()) - self.start) * 1000
         
         
 # uv run python -c "

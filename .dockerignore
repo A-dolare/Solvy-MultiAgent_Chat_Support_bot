@@ -3,7 +3,9 @@ __pycache__
 .venv
 venv
 .env
+.env.*
+*.sqlite3*
 .git
 node_modules
 *.log
-body.json   
+body.json

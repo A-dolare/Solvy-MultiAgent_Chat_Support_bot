@@ -1,7 +1,7 @@
 .env
 
 # Python
-__pycache__/
+app/__pycache__/
 *.pyc
 *.pyo
 .venv/
@@ -14,3 +14,14 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+webpage/node_modules
+
+# Local credentials, bytecode and usage-budget databases
+.env.*
+!.env.example
+__pycache__/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
